@@ -1,50 +1,57 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 
 // ─── DATA ──────────────────────────────────────────────────────────────────
-const NAV_LINKS = ["About", "Projects", "Skills", "Achievements", "Contact"];
+const NAV_LINKS = ["About", "Experience", "Projects", "Skills", "Achievements", "Contact"];
 
 const PROJECTS = [
   {
     id: "01",
-    title: "GyanSetu",
-    subtitle: "Collaborative Group Study Platform",
-    stack: ["MERN Stack", "VideoSDK", "Socket.IO", "Azure"],
-    desc: "A group-based study platform where users join or create public/private groups for collaborative learning with real-time chat, material sharing, and live video sessions.",
-    bullets: [
-      "Real-time messaging via Socket.IO with live video-based study sessions using VideoSDK",
-      "Azure Cloud for scalable file storage and sharing across groups",
-      "Public/private group system with seamless role-based access",
-    ],
-    link: "#",
-    color: "#00C9A7",
-  },
-  {
-    id: "02",
-    title: "WorkerBuddy",
-    subtitle: "On-Demand Worker Marketplace",
-    stack: ["Next.js", "Node.js", "MongoDB", "Tailwind", "JWT"],
-    desc: "A dual-role marketplace connecting users with skilled workers — featuring service booking, dynamic dashboards, and full booking lifecycle management.",
-    bullets: [
-      "Dual-role system: users search, filter by skill/pincode, book & review workers",
-      "Workers manage per-day availability slots, respond to bookings, view feedback",
-      "Booking status tracking (pending → accepted → completed) with payment state management",
-    ],
-    link: "#",
-    color: "#5B6EE8",
-  },
-  {
-    id: "03",
     title: "LiftGo",
     subtitle: "Peer-to-Peer Ride Sharing Platform",
     stack: ["Go", "PostgreSQL", "PostGIS", "Next.js", "Ola Maps"],
     desc: "A production-deployed ride-sharing platform with geo-matching, real-time driver tracking via WebSocket, and a 7-state booking lifecycle.",
     bullets: [
-      "Go backend with PostGIS geo-matching and WebSocket real-time driver tracking",
-      "7-state booking lifecycle with time and location guards",
-      "Deployed on Render + Vercel + Neon PostgreSQL with custom domain",
+      "Built partial-route ride sharing with dynamic fare splitting and smart search filtering already-booked segments",
+      "Engineered WebSocket-based live driver tracking with Ola Maps and in-ride chat with idempotency guards",
+      "Secured with JWT refresh tokens in HttpOnly cookies, Redis rate limiting, and push + email notifications",
+      "Deployed on Render + Vercel + Neon PostgreSQL with a custom domain in production",
     ],
-    link: "#",
+    live: "https://www.liftgo.tech/",
+    github: [
+      { label: "Backend", link: "https://github.com/PKR9759/LiftGo-api" },
+      { label: "Frontend", link: "https://github.com/PKR9759/LiftGo-web" },
+    ],
     color: "#F5A623",
+  },
+  {
+    id: "02",
+    title: "GyanSetu",
+    subtitle: "Collaborative Group Study Platform",
+    stack: ["MERN Stack", "VideoSDK", "Socket.IO", "Azure"],
+    desc: "A group-based study platform where users join or create public/private groups for collaborative learning with real-time chat, material sharing, and live video sessions.",
+    bullets: [
+      "Real-time group study rooms via Socket.IO namespaces with live chat and Azure Blob-backed file sharing",
+      "Integrated VideoSDK for live video sessions with room-based access control for collaborative learning",
+      "RESTful Node.js/Express API with JWT auth, role-based group management, and MongoDB",
+    ],
+    live: null,
+    github: "https://github.com/yugvithani/GyanSetu",
+    color: "#00C9A7",
+  },
+  {
+    id: "03",
+    title: "WorkerBuddy",
+    subtitle: "On-Demand Worker Marketplace",
+    stack: ["Next.js", "Node.js", "MongoDB", "Tailwind", "JWT"],
+    desc: "A dual-role marketplace connecting users with skilled workers — featuring service booking, dynamic dashboards, and full booking lifecycle management.",
+    bullets: [
+      "Dual-role marketplace (client + worker) with skill/pincode filtering and a 3-state booking lifecycle",
+      "Dynamic dashboards for both roles with real-time status, payment state tracking, and review system",
+      "JWT-based auth with role-based route protection and responsive Tailwind UI across all flows",
+    ],
+    live: "https://worker-buddy.vercel.app/",
+    github: "https://github.com/PKR9759/WorkerBuddy",
+    color: "#5B6EE8",
   },
   {
     id: "04",
@@ -57,7 +64,8 @@ const PROJECTS = [
       "Step-by-step BFS, DFS and pathfinding visualizations",
       "Won at DU Hacks 2.0 hackathon",
     ],
-    link: "https://graphxplorer-demo.vercel.app",
+    live: "https://graph-xplorer-graph-visulization-tool.vercel.app/",
+    github: "https://github.com/PKR9759/GraphXplorer-Graph-visulization-tool",
     color: "#E83E8C",
   },
 ];
@@ -71,12 +79,12 @@ const SKILLS = [
   {
     category: "Frontend",
     icon: "⬡",
-    items: ["React.js", "Next.js", "AngularJS", "HTML/CSS", "Tailwind CSS", "WebRTC", "WebSockets"],
+    items: ["React.js", "Next.js", "AngularJS", "HTML/CSS", "Tailwind CSS", "WebRTC", "WebSockets", "TypeScript"],
   },
   {
     category: "Backend",
     icon: "◈",
-    items: ["Node.js", "Express.js", "RESTful APIs", "Socket.IO", "VideoSDK"],
+    items: ["Node.js", "Express.js", "RESTful APIs", "Socket.IO", "VideoSDK", "JWT"],
   },
   {
     category: "Databases",
@@ -84,14 +92,19 @@ const SKILLS = [
     items: ["MongoDB", "PostgreSQL", "MySQL", "Redis", "PostGIS"],
   },
   {
+    category: "CS Fundamentals",
+    icon: "⚙",
+    items: ["DSA", "OOP", "DBMS", "OS", "Computer Networks", "System Design"],
+  },
+  {
     category: "Tools & DevOps",
     icon: "◎",
     items: ["Git", "GitHub", "Docker", "Postman", "Azure", "Vercel", "Render"],
   },
   {
-    category: "Soft Skills",
+    category: "Key Skills",
     icon: "◇",
-    items: ["Debugging", "Problem Solving", "Team Collaboration", "Adaptability", "Time Management"],
+    items: ["Debugging", "Problem Solving", "Web Design", "Adaptability", "Time Management", "Team Collaboration"],
   },
 ];
 
@@ -101,7 +114,7 @@ const ACHIEVEMENTS = [
     accent: "#FFA116",
     icon: "LC",
     stats: [
-      { label: "Rating", value: "1716" },
+      { label: "Rating", value: "1755" },
       { label: "Streak", value: "380+ days" },
       { label: "Solved", value: "550+" },
       { label: "Contests", value: "25+" },
@@ -148,13 +161,27 @@ const ACHIEVEMENTS = [
 const STATS = [
   { num: "550+", label: "Problems Solved" },
   { num: "4", label: "Full-Stack Projects" },
-  { num: "8.06", label: "CGPA" },
-  { num: "1716", label: "LeetCode Rating" },
+  { num: "8.0", label: "CPI" },
+  { num: "1755", label: "LeetCode Rating" },
 ];
 
 const EDUCATION = [
-  { degree: "B.Tech — Computer Engineering", org: "Dharmsinh Desai University", detail: "CPI: 8.06 · Jul 2022 – May 2026", loc: "Nadiad, Gujarat" },
-  { degree: "XII — Science (GSEB)", org: "Satuababa School of Science", detail: "90.15% · May 2022", loc: "Palitana, Gujarat" },
+  { degree: "B.Tech — Computer Engineering (Graduate)", org: "Dharmsinh Desai University", detail: "CPI: 8.0 · Jul 2022 – May 2026", loc: "Nadiad, Gujarat" },
+  { degree: "XII — Science (GSEB)", org: "Satuababa School of Science", detail: "94% · May 2022", loc: "Palitana, Gujarat" },
+];
+
+const EXPERIENCE = [
+  {
+    title: "Software Developer Intern",
+    company: "Inventyv Software Pvt Ltd",
+    location: "Ahmedabad, Gujarat",
+    date: "Dec 2025 — May 2026",
+    bullets: [
+      "Researched and proposed MessagePack + Protocol Buffers for binary serialization in the Enterprise Interaction Platform, reducing message payload size and improving real-time communication efficiency",
+      "Developed frontend components for the Enterprise Interaction Platform - a Teams-like collaboration tool with real-time chat (WebSockets) and video communication (WebRTC)",
+      "Researched on Service Worker, Shared Worker, IndexedDB, and WASM to evaluate offline capabilities and performance optimizations for the platform",
+    ],
+  },
 ];
 
 const CONTACTS = [
@@ -282,8 +309,8 @@ function HeroSection() {
 
         {/* Bio */}
         <p className={`hero-bio fade-up ${show ? "visible" : ""}`} style={d(0.6)}>
-          B.Tech Computer Engineering student at <strong>Dharmsinh Desai University</strong> (GPA 8.06).
-          Currently interning at Inventyv Software. Passionate about building products that are fast, elegant, and scalable.
+          B.Tech Computer Engineering Graduate from <strong>Dharmsinh Desai University</strong> (CPI 8.0).
+          Recently completed internship at Inventyv Software. Currently <strong>open to work</strong> and passionate about building products that are fast, elegant, and scalable.
         </p>
 
         {/* CTAs */}
@@ -356,9 +383,26 @@ function ProjectCard({ project, index }) {
             </li>
           ))}
         </ul>
-        <a href={project.link} target="_blank" rel="noreferrer" className="project-link">
-          View Project <span style={{ fontSize: "16px" }}>↗</span>
-        </a>
+        <div style={{ display: "flex", gap: "2rem", marginTop: "2rem" }}>
+          {project.live && (
+            <a href={project.live} target="_blank" rel="noreferrer" className="project-link" style={{ marginTop: 0 }}>
+              Live Demo <span style={{ fontSize: "16px" }}>↗</span>
+            </a>
+          )}
+          {project.github && (
+            Array.isArray(project.github) ? (
+              project.github.map((g, idx) => (
+                <a key={idx} href={g.link} target="_blank" rel="noreferrer" className="project-link" style={{ marginTop: 0 }}>
+                  {g.label} <span style={{ fontSize: "16px" }}>↗</span>
+                </a>
+              ))
+            ) : (
+              <a href={project.github} target="_blank" rel="noreferrer" className="project-link" style={{ marginTop: 0 }}>
+                GitHub <span style={{ fontSize: "16px" }}>↗</span>
+              </a>
+            )
+          )}
+        </div>
       </div>
     </div>
   );
@@ -442,7 +486,7 @@ function AchievementsSection() {
   const [ref, inView] = useInView(0.1);
   return (
     <section id="achievements" className="section">
-      <SectionLabel number="04" label="Competitive Programming" />
+      <SectionLabel number="05" label="Competitive Programming" />
       <h2 className="section-title font-display">
         Achievements &<br /><span className="outline-text">Rankings</span>
       </h2>
@@ -455,7 +499,7 @@ function AchievementsSection() {
 
       {/* Education */}
       <div style={{ marginTop: "5rem" }}>
-        <SectionLabel number="04b" label="Education" />
+        <SectionLabel number="05b" label="Education" />
         <div className="education-grid">
           {EDUCATION.map((e, i) => (
             <div
@@ -471,20 +515,44 @@ function AchievementsSection() {
           ))}
         </div>
       </div>
+    </section>
+  );
+}
 
-      {/* Experience */}
-      <div style={{ marginTop: "4rem" }}>
-        <SectionLabel number="04c" label="Experience" />
-        <div className={`experience-card fade-up ${inView ? "visible" : ""}`} style={{ transitionDelay: "0.8s" }}>
-          <div className="experience-inner">
-            <div>
-              <div className="experience-label">CURRENT ROLE</div>
-              <div className="experience-title font-display">Software Developer Intern</div>
-              <div className="experience-company">Inventyv Software Pvt Ltd · Ahmedabad, Gujarat</div>
+function ExperienceSection() {
+  const [ref, inView] = useInView(0.1);
+  return (
+    <section id="experience" className="section">
+      <SectionLabel number="02" label="Experience" />
+      <h2 className="section-title font-display">
+        Work<br /><span className="outline-text">Experience</span>
+      </h2>
+      <div ref={ref}>
+        {EXPERIENCE.map((exp, i) => (
+          <div key={i} className={`experience-card fade-up ${inView ? "visible" : ""}`} style={{ transitionDelay: `${0.1 * i}s`, marginBottom: "2rem" }}>
+            <div className="experience-inner">
+              <div style={{ width: "100%" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "1rem" }}>
+                  <div>
+                    <div className="experience-label">COMPLETED INTERNSHIP</div>
+                    <div className="experience-title font-display">{exp.title}</div>
+                    <div className="experience-company">{exp.company} · {exp.location}</div>
+                  </div>
+                  <div className="experience-date">{exp.date}</div>
+                </div>
+                
+                <ul className="project-bullets" style={{ marginTop: "1.5rem", padding: 0 }}>
+                    {exp.bullets.map((bullet, idx) => (
+                      <li key={idx} className="project-bullet" style={{ marginBottom: "0.5rem" }}>
+                        <div className="project-bullet-dot" style={{ background: "#00C9A7" }} />
+                        <span className="project-bullet-text" style={{ fontSize: "0.95rem", opacity: 0.85 }}>{bullet}</span>
+                      </li>
+                    ))}
+                  </ul>
+              </div>
             </div>
-            <div className="experience-date">Dec 2025 — Present</div>
           </div>
-        </div>
+        ))}
       </div>
     </section>
   );
@@ -494,7 +562,7 @@ function ContactSection() {
   const [ref, inView] = useInView(0.1);
   return (
     <section id="contact" className="section" style={{ paddingBottom: "5rem" }}>
-      <SectionLabel number="05" label="Get in Touch" />
+      <SectionLabel number="06" label="Get in Touch" />
       <div ref={ref} className={`fade-up ${inView ? "visible" : ""}`}>
         <h2 className="contact-title font-display">
           Let&apos;s build<br />
@@ -536,14 +604,28 @@ export default function App() {
         <HeroSection />
       </div>
 
+      <ExperienceSection />
+
       {/* Projects */}
       <section id="projects" className="section">
-        <SectionLabel number="02" label="Work" />
+        <SectionLabel number="03" label="Work" />
         <h2 className="section-title font-display">
           Featured<br /><span className="outline-text">Projects</span>
         </h2>
         <div>
           {PROJECTS.map((p, i) => <ProjectCard key={p.id} project={p} index={i} />)}
+        </div>
+
+        <div style={{ marginTop: "4rem", textAlign: "center" }}>
+          <a
+            href="https://github.com/PKR9759"
+            target="_blank"
+            rel="noreferrer"
+            className="cta-btn secondary"
+            style={{ textTransform: "none", fontSize: "14px", padding: "12px 24px" }}
+          >
+            Explore more projects on GitHub ↗
+          </a>
         </div>
       </section>
 
